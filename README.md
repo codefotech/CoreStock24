@@ -1,0 +1,214 @@
+<p align="center">
+  <img src="public/images/brand/logo-horizontal-light@2x.png" alt="CoreStock24" width="380">
+</p>
+
+<h1 align="center">CoreStock24 — Inventory & Warehouse Management</h1>
+
+<p align="center">
+  Multi-store inventory, purchasing, sales and reporting for retailers and distributors.<br>
+  Built on <b>Laravel 13 · PHP 8.5 · MySQL</b> by <a href="#about-codefotech">CodeFoTech</a>.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white" alt="Laravel 13">
+  <img src="https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white" alt="PHP 8.5">
+  <img src="https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white" alt="MySQL">
+  <img src="https://img.shields.io/badge/Languages-9-0066E0" alt="9 languages">
+  <img src="https://img.shields.io/badge/Currencies-multi-0066E0" alt="Multi-currency">
+</p>
+
+---
+
+## Overview
+
+CoreStock24 keeps every stock movement in **one immutable ledger**. Purchases, adjustments, transfers, stock takes, sales and refunds are posted as documents; stock levels, batch balances, costs, alerts and reports are all derived from that ledger, so the numbers always agree.
+
+<p align="center"><img src="docs/screenshots/dashboard.jpg" alt="Dashboard" width="900"></p>
+
+### Highlights
+
+- **Multi-store** with per-store stock, prices, shelf locations and user access.
+- **Draft → Post workflow**: drafts are editable, posted documents are locked, corrections are new documents, everything is audit-logged.
+- **Moving-average costing** per store, **FEFO batch picking**, expiry tracking and expired-batch blocking.
+- **Purchasing**: purchase orders, partial goods receipts (GRN), markup repricing on receipt, purchase returns, supplier payments with FIFO allocation and supplier statements.
+- **Sales and refunds** from a counter screen or from any POS through the REST API.
+- **Stock takes** with blind count sheets, barcode scanning, CSV import and variance posting.
+- **16 reports** (valuation, ageing, dead stock, ABC analysis, turnover, shrinkage, variance…) with CSV export.
+- **9 languages** including right-to-left Arabic, and **multi-currency** display with USD as the base.
+- Roles with a fine-grained permission matrix, API tokens, daily low-stock and expiry email digest.
+
+## Screenshots
+
+| Products | Product detail |
+| --- | --- |
+| ![Products](docs/screenshots/products.jpg) | ![Product detail](docs/screenshots/product-detail.jpg) |
+
+| Purchase with goods receipt and payment | Transfer between stores |
+| --- | --- |
+| ![Purchase](docs/screenshots/purchase.jpg) | ![Transfer](docs/screenshots/transfer.jpg) |
+
+| Counter sale | Stock valuation report |
+| --- | --- |
+| ![Sale](docs/screenshots/sale.jpg) | ![Stock valuation](docs/screenshots/report-valuation.jpg) |
+
+| Currencies and exchange rates | Arabic, right-to-left |
+| --- | --- |
+| ![Currencies](docs/screenshots/currencies.jpg) | ![Arabic dashboard](docs/screenshots/dashboard-arabic.jpg) |
+
+## Modules
+
+| Area | Screens |
+| --- | --- |
+| Catalog | Products (simple / variant / kit, per-store prices, shelf locations), Categories, Brands, Units of measure, Tax rules, Label printing |
+| Stock | Available stock, Stock activity (ledger), Adjustments, Stock takes, Transfers (request → draft → in transit → received), Batches & expiry, Low stock, Oversold items, Reorder all |
+| Purchasing | Suppliers (statement of account), Purchases with partial receipts, Purchase returns, Supplier payments |
+| Sales | Sales (counter screen + REST API), Refunds with restock, Return reasons |
+| Reports | Valuation, low stock, oversold, stock activity, batches, sales by product / category, top suppliers, supplier statement, stock ageing, dead stock, ABC analysis, inventory turnover, shrinkage, transfer ageing, stock-take variance |
+| Administration | Stores, Users (with API tokens), Roles & permissions, Settings, Currencies, Audit log |
+
+The functional specification is in [docs/SRS.md](docs/SRS.md); requirement ids such as `FR-ADJ-05` and `BR-COST-01` are quoted in the code.
+
+## Requirements
+
+- PHP 8.3 or newer (developed on PHP 8.5) with the `pdo_mysql`, `mbstring`, `openssl` and `fileinfo` extensions
+- MySQL 8 (or MariaDB 10.6+, as bundled with recent XAMPP)
+- Composer 2
+- No Node.js build step: Tailwind CSS, Alpine.js and Chart.js load from a CDN
+
+## Installation
+
+```bash
+git clone <your-repository-url> corestock24
+cd corestock24
+composer install
+cp .env.example .env            # Windows: copy .env.example .env
+php artisan key:generate
+```
+
+Create an empty MySQL database (for example `corestock24`) and set the connection in `.env`:
+
+```ini
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=corestock24
+DB_USERNAME=root
+DB_PASSWORD=your-password
+```
+
+Then build the schema, load the data and start the server:
+
+```bash
+php artisan migrate:fresh --seed     # schema + base data + demo grocery chain
+php artisan storage:link
+php artisan serve                    # http://localhost:8000
+```
+
+To install without demo data use `php artisan migrate --seed --seeder=BaseSeeder`.
+
+### Demo accounts
+
+Password for all accounts: `password`
+
+| Email | Role |
+| --- | --- |
+| admin@corestock24.test | Owner / Admin (all stores) |
+| manager@corestock24.test | Inventory manager |
+| keeper@corestock24.test | Warehouse / store keeper |
+| purchaser@corestock24.test | Purchaser |
+| accounts@corestock24.test | Accounts |
+| cashier@corestock24.test | Cashier |
+
+## Languages and currencies
+
+The interface is available in **English, French, Spanish, Portuguese, Danish, Japanese, Korean, Hindi and Arabic** (right-to-left). Users switch language and display currency from the top bar; the company default language is set under *Settings → Language & currency*.
+
+Amounts are stored in the base currency (**USD** by default) and converted for display using the rates kept under *Administration → Currencies*. Purchases can be recorded in a supplier's currency with their own exchange rate.
+
+To extend translations after adding new interface text:
+
+```bash
+php scripts/extract-translations.php                      # rebuilds lang/en.json, lists missing keys per language
+php scripts/merge-translations.php fr translations.json    # merges a translated JSON object into lang/fr.json
+```
+
+## REST API
+
+`/api/v1` with a Sanctum bearer token (create one under *Administration → Users → API tokens*). Endpoints cover products, stock levels, movements, batches, sales and refunds. See [docs/API.md](docs/API.md) for examples.
+
+## Scheduler
+
+One cron entry runs the daily low-stock / expiry digest and the nightly ledger check:
+
+```
+* * * * * cd /path/to/corestock24 && php artisan schedule:run >> /dev/null 2>&1
+```
+
+On Windows run `php artisan schedule:work`. Manual runs: `php artisan corestock:send-alerts --dry-run` and `php artisan corestock:check-ledger`.
+
+## Project layout
+
+```
+app/
+├── Models/                   one Eloquent model per table
+├── Services/
+│   ├── Stock/StockLedger.php     the only writer of stock_movements (locking, costing, batches, FEFO)
+│   ├── Documents/                one class per business action (PostAdjustment, ReceivePurchase, CompleteSale …)
+│   ├── Money.php  Localization.php  DocumentNumber.php  Settings.php  Audit.php  PriceResolver.php  CsvExport.php
+├── Http/Controllers/{Catalog,Stock,Procurement,Sales,Reports,Admin,Api/V1}
+├── Support/Permissions.php   every permission key, grouped
+database/migrations           MySQL-ready schema (decimal 18,4 quantities and money)
+database/seeders              BaseSeeder (roles, admin, units, currencies) + DemoSeeder (sample chain)
+lang/                         JSON translations for the nine languages
+resources/views               Blade templates, one folder per module, shared components
+scripts/                      translation helpers
+tests/Feature                 ledger business-rule tests
+docs/                         SRS, API reference, screenshots
+```
+
+Run the tests with `php artisan test`.
+
+## Customizing with Claude
+
+The project includes a skill that teaches [Claude Code](https://claude.com/claude-code) how CoreStock24 is built, so you can ask for changes in plain language. Open Claude Code in the project folder and describe what you need. The skill loads by itself, or start with its name:
+
+```
+/corestock24-customization add a warranty period to products and show it on the product page
+```
+
+More examples: *"change the colours to green and use our logo"*, *"add a report of slow-moving items per store"*, *"let the purchaser approve transfers"*, *"add German"*.
+
+It covers branding, fields, modules, reports, settings, permissions, languages, currencies, the API and stock documents, with the rules that keep stock figures correct. Back up your database and commit your code before large changes, and review the result before using it with live data.
+
+| File in `.claude/skills/corestock24-customization/` | Purpose |
+| --- | --- |
+| [SKILL.md](.claude/skills/corestock24-customization/SKILL.md) | Starting point: safety checks, key rules, how to verify a change |
+| [references/recipes.md](.claude/skills/corestock24-customization/references/recipes.md) | Step-by-step recipes |
+| [references/stock-rules.md](.claude/skills/corestock24-customization/references/stock-rules.md) | How stock, cost, batches and documents work |
+| [references/ui.md](.claude/skills/corestock24-customization/references/ui.md) | Page layout and components |
+| [references/testing.md](.claude/skills/corestock24-customization/references/testing.md) | How to test new features |
+
+`php scripts/check-pages.php` opens every screen and reports errors (`--user=<email>` checks a limited role, `--locale=all` every language).
+
+The master copy of this skill lives in the CodeFoTech skills repository ([codefotech/codefotech-skills](https://github.com/codefotech/codefotech-skills), private, plugin `corestock24`), which holds the skills for all CodeFoTech products. Change the skill there and copy it here with `python tools/skills.py copy corestock24-customization <this folder>`, so that both stay the same.
+
+## About CodeFoTech
+
+CoreStock24 is developed and maintained by **CodeFoTech**, a software company building business applications for retail, distribution and service companies. CoreStock24 is the inventory and warehouse management product of the CodeFoTech family.
+
+## Support
+
+Need help with installation, customisation or a licence? Contact the CodeFoTech team:
+
+- **Email:** [info@codefotech.com](mailto:info@codefotech.com)
+- **Phone / WhatsApp:** [+880 1896-086540](tel:+8801896086540)
+
+Please include your CoreStock24 version, PHP version and a short description of the issue, with a screenshot if possible.
+
+## License
+
+Community core under AGPL-3.0 (see the SRS, Section 9). Commercial licences, plugins and hosted editions are available from CodeFoTech.
+
+---
+
+<p align="center">© CodeFoTech · CoreStock24</p>

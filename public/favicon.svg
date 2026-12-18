@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300" role="img" aria-label="CoreStock24">
+<title>CoreStock24</title>
+
+<g transform="translate(0.00 0.00) scale(1.00000) translate(-70 -70)">
+<defs><linearGradient id="gf" x1="84" y1="0" x2="232" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2C80F9"/><stop offset="1" stop-color="#3A5CF6"/></linearGradient><clipPath id="bf"><path d="M60 60 H229 V228 H252 V288 L173 380 H60 Z"/></clipPath><clipPath id="hf"><path d="M244 228 H311 V380 H165 L244 288 Z"/></clipPath><clipPath id="jf"><path d="M252 228 H311 V380 H173 L252 288 Z"/></clipPath></defs>
+<path d="M84 222 A119 119 0 1 0 322 222 A119 119 0 1 0 84 222 Z M148 240 A52 52 0 1 0 252 240 A52 52 0 1 0 148 240 Z" fill-rule="evenodd" fill="url(#gf)" clip-path="url(#bf)"/>
+<path d="M84 222 A119 119 0 1 0 322 222 A119 119 0 1 0 84 222 Z M148 240 A52 52 0 1 0 252 240 A52 52 0 1 0 148 240 Z" fill-rule="evenodd" fill="#0843C4" clip-path="url(#hf)"/>
+<path d="M84 222 A119 119 0 1 0 322 222 A119 119 0 1 0 84 222 Z M148 240 A52 52 0 1 0 252 240 A52 52 0 1 0 148 240 Z" fill-rule="evenodd" fill="#55AFF9" clip-path="url(#jf)"/>
+<rect x="252" y="98" width="60" height="32" fill="#55AFF9"/>
+<rect x="252" y="138" width="82" height="32" fill="#55AFF9"/>
+<rect x="252" y="178" width="104" height="32" fill="#55AFF9"/>
+</g>
+</svg>

@@ -1,0 +1,56 @@
+/* Small global styles that complement Tailwind (loaded from the CDN). */
+[x-cloak] { display: none !important; }
+
+.form-input, .form-select, .form-textarea {
+    width: 100%;
+    border-radius: 0.5rem;
+    border: 1px solid #CBD5E1;
+    background: #fff;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: #0A2540;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+    outline: none;
+    border-color: #0066E0;
+    box-shadow: 0 0 0 3px #EBF3FF;
+}
+.form-input[readonly], .form-input:disabled { background: #F5F8FC; color: #5B6B82; }
+.form-input.is-invalid, .form-select.is-invalid { border-color: #F43F5E; }
+.form-input-sm { padding: 0.25rem 0.5rem; font-size: 0.8125rem; }
+
+.table-list { width: 100%; font-size: 0.875rem; }
+.table-list thead th {
+    text-align: left; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+    color: #5B6B82; background: #F8FAFC; padding: 0.625rem 1rem; border-bottom: 1px solid #E2E8F0; white-space: nowrap;
+}
+.table-list tbody td { padding: 0.75rem 1rem; border-bottom: 1px solid #F1F5F9; vertical-align: middle; }
+.table-list tbody tr:last-child td { border-bottom: 0; }
+.table-list tbody tr:hover { background: #F8FAFC; }
+.table-list th.num, .table-list td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.btn { display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 0.5rem; padding: 0.5rem 0.875rem; font-size: 0.875rem; font-weight: 600; line-height: 1.25rem; transition: background-color .15s, color .15s; white-space: nowrap; cursor: pointer; }
+.btn-sm { padding: 0.3125rem 0.625rem; font-size: 0.8125rem; }
+.btn-primary { background: #0066E0; color: #fff; }
+.btn-primary:hover { background: #0052B8; }
+.btn-secondary { background: #fff; color: #0A2540; border: 1px solid #CBD5E1; }
+.btn-secondary:hover { background: #F5F8FC; }
+.btn-danger { background: #fff; color: #E11D48; border: 1px solid #FECDD3; }
+.btn-danger:hover { background: #FFF1F2; }
+.btn-success { background: #059669; color: #fff; }
+.btn-success:hover { background: #047857; }
+.btn-ghost { color: #5B6B82; }
+.btn-ghost:hover { background: #F1F5F9; color: #0A2540; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+@media print {
+    aside, header, footer, .no-print { display: none !important; }
+    main { padding: 0 !important; }
+    body { background: #fff; }
+}
+
+/* Right-to-left languages (Arabic): mirror table alignment; numeric columns stay aligned to the end edge. */
+[dir="rtl"] .table-list th, [dir="rtl"] .table-list td { text-align: right; }
+[dir="rtl"] .table-list th.num, [dir="rtl"] .table-list td.num { text-align: left; }
+[dir="rtl"] .num { text-align: left; }
