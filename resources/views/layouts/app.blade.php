@@ -127,7 +127,7 @@
             @yield('content')
         </main>
 
-        <footer class="px-6 py-4 text-xs text-muted">CoreStock24 · {{ __('Inventory & Warehouse Management') }} · {{ __('by CodeFoTech') }}</footer>
+        <footer class="px-6 py-4 text-xs text-muted">{{ __('Powered by') }} <a href="https://codefotech.com" target="_blank" rel="noopener" class="hover:text-ink">CoreStock24</a> {{ config('corestock.version') }} · {{ __('by CodeFoTech') }} · <a href="{{ config('corestock.source_url') }}" target="_blank" rel="noopener" class="hover:text-ink underline">{{ __('Source code') }}</a> (AGPL-3.0)</footer>
     </div>
 </div>
 @stack('scripts')

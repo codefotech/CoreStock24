@@ -8,7 +8,7 @@
 @endphp
 
 @section('content')
-<x-page-header :title="__('Settings')" :subtitle="__('Company, pricing & stock policy, shelf locations, numbering, barcodes and scale (M17). Changes are audit-logged (FR-SET-01).')"/>
+<x-page-header :title="__('Settings')" :subtitle="__('Company, pricing & stock policy, shelf locations, numbering, barcodes, scale and updates (M17). Changes are audit-logged (FR-SET-01).')"/>
 
 <form method="post" action="{{ route('settings.update') }}" x-data="settingsPage(@js($tab))" class="space-y-5">
     @csrf @method('PUT')
@@ -188,11 +188,65 @@
         </x-card>
     </div>
 
+    {{-- Updates & registration --}}
+    <div x-show="tab === 'updates'" x-cloak class="grid gap-5 xl:grid-cols-2">
+        <x-card :title="__('Update check')">
+            <div class="space-y-4">
+                <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                    <dt class="text-muted">{{ __('Installed version') }}</dt><dd class="font-medium">{{ $update['version'] }}</dd>
+                    <dt class="text-muted">{{ __('Latest version') }}</dt>
+                    <dd class="font-medium">
+                        @if($update['available'])
+                            <a href="{{ $update['available']['url'] }}" target="_blank" rel="noopener" class="text-primary hover:underline">{{ $update['available']['version'] }}</a>
+                            @if($update['available']['security'])<x-badge tone="danger">{{ __('Security update') }}</x-badge>@endif
+                        @elseif($update['checked_at'] && ! $update['error'])
+                            {{ __('You are up to date.') }}
+                        @else
+                            <span class="text-muted">{{ __('Not known yet') }}</span>
+                        @endif
+                    </dd>
+                    <dt class="text-muted">{{ __('Last checked') }}</dt>
+                    <dd>{{ $update['checked_at'] ? \Illuminate\Support\Carbon::parse($update['checked_at'])->translatedFormat(\App\Services\Localization::dateTimePattern()) : __('Never') }}</dd>
+                </dl>
+                @if($update['error'])
+                    <p class="rounded-lg bg-amber-50 border border-amber-100 px-3 py-2 text-xs text-amber-800">{{ __('The last check failed: :error', ['error' => $update['error']]) }}</p>
+                @endif
+                @if($update['server_off'])
+                    <p class="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-muted">{{ __('The server owner turned the update check off (CORESTOCK_UPDATE_URL is empty).') }}</p>
+                @else
+                    <x-checkbox name="update_check_enabled" :label="__('Check for new versions once a day')" :checked="$on('update_check_enabled')" :help="__('Shows a notice on the dashboard when a new or security release is out. Nothing else is collected.')"/>
+                @endif
+                @if($update['enabled'])
+                    <button type="submit" form="check-updates-form" class="btn btn-secondary btn-sm">{{ __('Check now') }}</button>
+                @endif
+            </div>
+        </x-card>
+
+        <x-card :title="__('Register this installation (optional)')">
+            <div class="space-y-4">
+                <p class="text-sm text-muted">{{ __('Tell CodeFoTech who uses CoreStock24 to get release news and security alerts by email. Your contact is sent with the daily update check and is never sold or shared.') }}</p>
+                <x-checkbox name="registration_enabled" :label="__('Send our contact details with the update check')" :checked="$on('registration_enabled')"/>
+                <x-input name="registration_company" :label="__('Company')" :value="$s('registration_company') ?: $s('company_name')"/>
+                <x-input name="registration_email" type="email" :label="__('Email for release and security news')" :value="$s('registration_email')" placeholder="you@company.com"/>
+            </div>
+        </x-card>
+
+        <x-card :title="__('Exactly what is sent')" class="xl:col-span-2">
+            <div class="space-y-3 text-sm">
+                <p class="text-muted">{{ __('Once a day this server sends the data below to :url and receives the latest version number. Stock, sales, customers, users and other business data never leave this server.', ['url' => $update['url'] ?: '-']) }}</p>
+                <pre dir="ltr" class="rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs overflow-x-auto">{{ json_encode($update['payload'], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) }}</pre>
+                <p class="text-xs text-muted">{{ __('The installation ID is random and identifies only this installation. The contact block is added only when registration is ticked.') }}
+                    <a href="{{ config('corestock.source_url') }}" target="_blank" rel="noopener" class="text-primary hover:underline">{{ __('Read the code that sends it') }}</a></p>
+            </div>
+        </x-card>
+    </div>
+
     <div class="flex items-center gap-2">
         <button type="submit" class="btn btn-primary">{{ __('Save settings') }}</button>
         <a href="{{ route('settings.index', ['tab' => $tab]) }}" class="btn btn-ghost">{{ __('Reset') }}</a>
     </div>
 </form>
+<form id="check-updates-form" method="post" action="{{ route('settings.check-updates') }}" class="hidden">@csrf</form>
 @endsection
 
 @push('scripts')

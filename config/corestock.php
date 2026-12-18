@@ -5,6 +5,16 @@
  | live in the settings table (see App\Services\Settings); these are their defaults.
  */
 return [
+    // Released version of this code. Raise it with every release (semantic versioning).
+    'version' => '1.0.0',
+
+    // Where users get this version's source code (AGPL-3.0 section 13). Point it at your own repository
+    // if you run a modified copy for other people.
+    'source_url' => env('CORESTOCK_SOURCE_URL', 'https://github.com/codefotech/CoreStock24'),
+
+    // Daily update check (App\Services\UpdateCheck). Empty turns it off for the whole server.
+    'update_check_url' => env('CORESTOCK_UPDATE_URL', 'https://updates.codefotech.com/corestock24/check.php'),
+
     // Fallback base currency until the currencies table is seeded (Admin -> Currencies holds the live list).
     'base_currency' => env('CORESTOCK_CURRENCY', 'USD'),
     'currency_symbol' => env('CORESTOCK_CURRENCY_SYMBOL', '$'),
@@ -62,5 +72,9 @@ return [
         'numbering_supplier' => 'S-{seq:06}',
         'company_name' => 'CoreStock24',
         'company_address' => '',
+        'update_check_enabled' => '1',          // daily version check; Settings -> Updates & registration
+        'registration_enabled' => '0',          // send the contact below with the check (opt-in)
+        'registration_company' => '',
+        'registration_email' => '',
     ],
 ];

@@ -59,6 +59,12 @@ php artisan serve                  # http://localhost:8000  -> admin@corestock24
   `App\Services\Money` holds conversion; `App\Services\Localization` holds locale metadata; `SetLocale` middleware picks the language.
 - Arabic is RTL: use logical Tailwind classes (`ms-`, `me-`, `ps-`, `start-`, `end-`, `text-start`) in layout-level markup.
 
+## Versions and the update check
+- `config/corestock.php` `version` is the released version: raise it with every release, tag `vX.Y.Z` on GitHub and set
+  `latest_version` in `docs/update-server/data/latest.json` on the update server.
+- `App\Services\UpdateCheck` sends only `payload()` (shown verbatim under Settings → Updates & registration). Never add
+  business data to it; anything new must be shown on that tab and in the README's "Update check and privacy".
+
 ## Customizing
 Use the `corestock24-customization` skill (`.claude/skills/corestock24-customization/`) for any feature or rule change: it lists the
 files each kind of change touches. Its master copy is in CodeFoTech's internal skills repository (codefotech/codefotech-skills, plugin `corestock24`): CodeFoTech developers edit it there and copy it here; others can edit this copy. `php scripts/check-pages.php` opens every screen (`--user=<email>` as a limited role).

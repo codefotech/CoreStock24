@@ -203,6 +203,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::middleware('can:settings.manage')->group(function () {
         Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
         Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
+        Route::post('settings/check-updates', [SettingsController::class, 'checkUpdates'])->name('settings.check-updates');
     });
     Route::get('audit-log', [AuditLogController::class, 'index'])->name('audit-log.index')->middleware('can:audit.view');
 });

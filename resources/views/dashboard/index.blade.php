@@ -2,6 +2,16 @@
 @section('title', __('Dashboard'))
 
 @section('content')
+@can('settings.manage')
+    @if($update = \App\Services\UpdateCheck::available())
+        <div class="rounded-xl border px-4 py-3 text-sm flex flex-wrap items-center gap-x-3 gap-y-1 {{ $update['security'] ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-primary-50 border-primary-100 text-ink' }}">
+            <x-icon :name="$update['security'] ? 'exclamation' : 'arrow-path'" class="w-5 h-5 shrink-0"/>
+            <span class="font-medium">{{ $update['security'] ? __('Security update: CoreStock24 :version is available.', ['version' => $update['version']]) : __('CoreStock24 :version is available.', ['version' => $update['version']]) }}</span>
+            @if($update['message'])<span class="text-muted">{{ $update['message'] }}</span>@endif
+            <a href="{{ $update['url'] }}" target="_blank" rel="noopener" class="ms-auto btn btn-sm btn-secondary">{{ __('Release notes') }}</a>
+        </div>
+    @endif
+@endcan
 <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
     <div>
         <h1 class="text-2xl font-bold tracking-tight">{{ now()->hour < 12 ? __('Good morning') : (now()->hour < 17 ? __('Good afternoon') : __('Good evening')) }}, {{ Str::before(auth()->user()->name, ' ') }}!</h1>

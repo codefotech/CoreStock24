@@ -139,13 +139,35 @@ php scripts/merge-translations.php fr translations.json    # merges a translated
 
 ## Scheduler
 
-One cron entry runs the daily low-stock / expiry digest and the nightly ledger check:
+One cron entry runs the daily low-stock / expiry digest, the nightly ledger check and the daily update check:
 
 ```
 * * * * * cd /path/to/corestock24 && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-On Windows run `php artisan schedule:work`. Manual runs: `php artisan corestock:send-alerts --dry-run` and `php artisan corestock:check-ledger`.
+On Windows run `php artisan schedule:work`. Manual runs: `php artisan corestock:send-alerts --dry-run`, `php artisan corestock:check-ledger` and `php artisan corestock:check-updates`.
+
+## Update check and privacy
+
+Like most self-hosted software, CoreStock24 checks once a day whether a newer version is available and shows a notice on the dashboard to admins, highlighted when it is a security release. It sends only these technical facts:
+
+```json
+{
+  "product": "corestock24",
+  "install_id": "61f25d3f-d998-48c2-b45d-7eb6be99a433",
+  "version": "1.0.0",
+  "php": "8.5",
+  "laravel": "13.48.0",
+  "database": "mysql",
+  "language": "en"
+}
+```
+
+The installation ID is random and identifies only the installation. Stock, sales, customers, users and other business data never leave your server. Under **Settings → Updates & registration** you can see exactly what is sent, check now, or turn the check off. To turn it off for the whole server, set `CORESTOCK_UPDATE_URL=` (empty) in `.env`; `php artisan corestock:check-updates --dry-run` shows the data without sending it.
+
+On the same tab you can optionally **register your installation** with a company name and email to receive release news and security alerts. The contact is sent only when you tick the box. The service that receives the check is published in [`docs/update-server/`](docs/update-server/), so you can see what is stored: no IP addresses, and contact details only for registered installations.
+
+Every page shows "Powered by CoreStock24" with a link to the source code. If you run a modified version for other people, point `CORESTOCK_SOURCE_URL` at your own source, as the AGPL-3.0 requires.
 
 ## Project layout
 

@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Store;
 use App\Services\DocumentNumber;
 use App\Services\Settings;
+use App\Services\UpdateCheck;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -14,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 /** M17 - Inventory settings (FR-SET-01, FR-SET-02). One page, tabs, one PUT. */
 class SettingsController extends Controller
 {
-    public const TABS = ['general' => 'General', 'localization' => 'Language & currency', 'policy' => 'Pricing & stock policy', 'locations' => 'Shelf locations', 'numbering' => 'Numbering', 'barcodes' => 'Barcodes & scale'];
+    public const TABS = ['general' => 'General', 'localization' => 'Language & currency', 'policy' => 'Pricing & stock policy', 'locations' => 'Shelf locations', 'numbering' => 'Numbering', 'barcodes' => 'Barcodes & scale', 'updates' => 'Updates & registration'];
 
     /** Document types that have a numbering format, in display order. */
     public const DOCUMENT_TYPES = [
@@ -45,6 +46,16 @@ class SettingsController extends Controller
             'documentTypes' => self::DOCUMENT_TYPES,
             'locationFields' => self::LOCATION_FIELDS,
             'previewStore' => $store,
+            'update' => [
+                'enabled' => UpdateCheck::enabled(),
+                'server_off' => (string) config('corestock.update_check_url') === '',
+                'url' => (string) config('corestock.update_check_url'),
+                'version' => UpdateCheck::version(),
+                'available' => UpdateCheck::available(),
+                'checked_at' => $settings['update_checked_at'] ?? null,
+                'error' => $settings['update_error'] ?? '',
+                'payload' => UpdateCheck::payload(),
+            ],
         ]);
     }
 
@@ -74,6 +85,10 @@ class SettingsController extends Controller
             'scale_value_digits' => ['required', 'integer', 'min:1', 'max:8'],
             'scale_value_decimals' => ['required', 'integer', 'min:0', 'max:4'],
             'scale_value_type' => ['required', Rule::in(['weight', 'price'])],
+            'update_check_enabled' => ['boolean'],
+            'registration_enabled' => ['boolean'],
+            'registration_company' => ['nullable', 'string', 'max:150'],
+            'registration_email' => ['nullable', 'required_if_accepted:registration_enabled', 'email', 'max:150'],
         ];
         foreach (array_keys(self::LOCATION_FIELDS) as $field) {
             $rules["location_{$field}_enabled"] = ['boolean'];
@@ -83,7 +98,9 @@ class SettingsController extends Controller
             $rules["numbering_{$type}"] = ['required', 'string', 'max:60'];
         }
 
-        $data = $request->validate($rules);
+        $data = $request->validate($rules, [
+            'registration_email.required_if_accepted' => __('Enter an email to register this installation, or untick registration.'),
+        ]);
 
         // Numbering rules (FR-SET-02) and cross-field checks.
         $errors = [];
@@ -113,7 +130,7 @@ class SettingsController extends Controller
         }
 
         // Booleans are stored as "1"/"0" like the config defaults; everything else as entered.
-        $booleans = ['update_prices_on_receive', 'allow_overselling', 'auto_batch_pick', 'block_expired_batches', 'blind_count_sheet', 'scale_enabled'];
+        $booleans = ['update_prices_on_receive', 'allow_overselling', 'auto_batch_pick', 'block_expired_batches', 'blind_count_sheet', 'scale_enabled', 'update_check_enabled', 'registration_enabled'];
         foreach (array_keys(self::LOCATION_FIELDS) as $field) {
             $booleans[] = "location_{$field}_enabled";
         }
@@ -132,6 +149,23 @@ class SettingsController extends Controller
         }
 
         return $redirect->with('success', $changed ? ($changed === 1 ? __('Settings saved (:count change).', ['count' => $changed]) : __('Settings saved (:count changes).', ['count' => $changed])) : __('No changes to save.'));
+    }
+
+    /** "Check now" on the Updates tab. */
+    public function checkUpdates()
+    {
+        $redirect = redirect()->route('settings.index', ['tab' => 'updates']);
+        if (! UpdateCheck::enabled()) {
+            return $redirect->with('error', __('The update check is turned off.'));
+        }
+        if (! UpdateCheck::run()) {
+            return $redirect->with('error', __('Could not reach the update server: :error', ['error' => Settings::get('update_error')]));
+        }
+        $update = UpdateCheck::available();
+
+        return $redirect->with('success', $update
+            ? __('CoreStock24 :version is available.', ['version' => $update['version']])
+            : __('CoreStock24 :version is up to date.', ['version' => UpdateCheck::version()]));
     }
 
     private function preview(string $format, Store $store): string
