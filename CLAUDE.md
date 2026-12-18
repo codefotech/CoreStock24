@@ -61,7 +61,7 @@ php artisan serve                  # http://localhost:8000  -> admin@corestock24
 
 ## Customizing
 Use the `corestock24-customization` skill (`.claude/skills/corestock24-customization/`) for any feature or rule change: it lists the
-files each kind of change touches. Its master copy is in the CodeFoTech skills repository (github.com/codefotech/codefotech-skills, plugin `corestock24`): edit it there, then copy it here. `php scripts/check-pages.php` opens every screen (`--user=<email>` as a limited role).
+files each kind of change touches. Its master copy is in CodeFoTech's internal skills repository (codefotech/codefotech-skills, plugin `corestock24`): CodeFoTech developers edit it there and copy it here; others can edit this copy. `php scripts/check-pages.php` opens every screen (`--user=<email>` as a limited role).
 
 ## Rules of thumb
 - Drafts are editable and deletable; posted documents are read-only (BR-STK-03). Corrections are new documents.

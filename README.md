@@ -15,6 +15,7 @@
   <img src="https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white" alt="MySQL">
   <img src="https://img.shields.io/badge/Languages-9-0066E0" alt="9 languages">
   <img src="https://img.shields.io/badge/Currencies-multi-0066E0" alt="Multi-currency">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-blue" alt="License: AGPL-3.0"></a>
 </p>
 
 ---
@@ -190,7 +191,7 @@ It covers branding, fields, modules, reports, settings, permissions, languages, 
 
 `php scripts/check-pages.php` opens every screen and reports errors (`--user=<email>` checks a limited role, `--locale=all` every language).
 
-The master copy of this skill lives in the CodeFoTech skills repository ([codefotech/codefotech-skills](https://github.com/codefotech/codefotech-skills), private, plugin `corestock24`), which holds the skills for all CodeFoTech products. Change the skill there and copy it here with `python tools/skills.py copy corestock24-customization <this folder>`, so that both stay the same.
+CodeFoTech keeps the master copy of this skill, with the skills for its other products, in an internal skills repository and copies updates into this folder.
 
 ## About CodeFoTech
 
@@ -207,7 +208,13 @@ Please include your CoreStock24 version, PHP version and a short description of 
 
 ## License
 
-Community core under AGPL-3.0 (see the SRS, Section 9). Commercial licences, plugins and hosted editions are available from CodeFoTech.
+CoreStock24 is free and open-source software by CodeFoTech, released under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). You may use, study, modify and share it. If you run a modified version for other people over a network, for example as a hosted service, you must make your changes available to them under the same license.
+
+Need different terms, for example to keep your changes private or to bundle CoreStock24 in a closed product? CodeFoTech offers commercial licences, paid add-ons, hosting and custom development: [info@codefotech.com](mailto:info@codefotech.com).
+
+## Contributing
+
+Bug reports and pull requests are welcome. Because CodeFoTech also offers CoreStock24 under a commercial licence, contributions are accepted under a contributor agreement that lets CodeFoTech do so; the details are given when you open a pull request.
 
 ---
 
