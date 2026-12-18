@@ -2,7 +2,7 @@
   <img src="public/images/brand/logo-horizontal-light@2x.png" alt="CoreStock24" width="380">
 </p>
 
-<h1 align="center">CoreStock24 — Inventory & Warehouse Management</h1>
+<h1 align="center">CoreStock24 - Inventory & Warehouse Management</h1>
 
 <p align="center">
   Multi-store inventory, purchasing, sales and reporting for retailers and distributors.<br>
