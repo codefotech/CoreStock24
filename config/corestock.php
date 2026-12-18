@@ -12,6 +12,10 @@ return [
     // if you run a modified copy for other people.
     'source_url' => env('CORESTOCK_SOURCE_URL', 'https://github.com/codefotech/CoreStock24'),
 
+    // Public demo or development site: the login page may show the demo account while its default password
+    // still works. Off on production installs unless CORESTOCK_DEMO=true.
+    'demo' => (bool) env('CORESTOCK_DEMO', env('APP_ENV', 'production') === 'local'),
+
     // Daily update check (App\Services\UpdateCheck). Empty turns it off for the whole server.
     'update_check_url' => env('CORESTOCK_UPDATE_URL', 'https://updates.codefotech.com/corestock24/check.php'),
 

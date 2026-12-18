@@ -61,7 +61,9 @@
                 </form>
             </div>
             <p class="mt-6 text-center text-xs text-muted">{{ __('Powered by') }} <a href="https://codefotech.com" target="_blank" rel="noopener" class="hover:text-ink">CoreStock24</a> · <a href="{{ config('corestock.source_url') }}" target="_blank" rel="noopener" class="hover:text-ink underline">{{ __('Source code') }}</a></p>
-            <p class="mt-2 text-center text-xs text-muted">{{ __('Demo login:') }} <span class="font-medium text-ink">admin@corestock24.test</span> / <span class="font-medium text-ink">password</span></p>
+            @if($demoLogin)
+                <p class="mt-2 text-center text-xs text-muted">{{ __('Demo login:') }} <span class="font-medium text-ink">{{ $demoLogin['email'] }}</span> / <span class="font-medium text-ink">{{ $demoLogin['password'] }}</span></p>
+            @endif
         </div>
     </div>
 </div>

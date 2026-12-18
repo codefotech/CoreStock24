@@ -4,15 +4,23 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\Store;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller
 {
+    /** The account BaseSeeder creates. */
+    private const DEMO_EMAIL = 'admin@corestock24.test';
+
+    private const DEMO_PASSWORD = 'password';
+
     public function show()
     {
-        return view('auth.login');
+        return view('auth.login', ['demoLogin' => $this->demoLogin()]);
     }
 
     public function login(Request $request)
@@ -53,5 +61,22 @@ class LoginController extends Controller
         $request->user()->update(['current_store_id' => $store->id]);
 
         return back()->with('success', __('Now working in :name.', ['name' => $store->name]));
+    }
+
+    /**
+     * The demo account to show on the login page, or null. Only on demo and development sites, and only while its
+     * default password still works, so a real installation never advertises a login.
+     */
+    private function demoLogin(): ?array
+    {
+        if (! config('corestock.demo')) {
+            return null;
+        }
+        $hash = User::where('email', self::DEMO_EMAIL)->where('is_active', true)->value('password');
+        // Hash::check is slow on purpose; remember the answer per hash, so a password change takes effect at once.
+        $works = $hash !== null && Cache::remember('corestock.demo_login.'.md5($hash), 3600,
+            fn () => Hash::check(self::DEMO_PASSWORD, $hash));
+
+        return $works ? ['email' => self::DEMO_EMAIL, 'password' => self::DEMO_PASSWORD] : null;
     }
 }

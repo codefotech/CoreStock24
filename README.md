@@ -120,6 +120,8 @@ Password for all accounts: `password`
 | accounts@corestock24.test | Accounts |
 | cashier@corestock24.test | Cashier |
 
+**On a real installation, change the admin password at once** (or create your own admin and deactivate this one). The login page shows the demo account only on a development install (`APP_ENV=local`) or a public demo site (`CORESTOCK_DEMO=true`), and even there only while its password is still `password`.
+
 ## Languages and currencies
 
 The interface is available in **English, French, Spanish, Portuguese, Danish, Japanese, Korean, Hindi and Arabic** (right-to-left). Users switch language and display currency from the top bar; the company default language is set under *Settings → Language & currency*.
